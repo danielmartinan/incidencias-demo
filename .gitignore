@@ -1,0 +1,9 @@
+# Entorno virtual y cachés
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+
+# Secretos
+.env
+.env.*
