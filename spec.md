@@ -13,6 +13,7 @@ proyector, red...) hasta que se resuelven.
 | prioridad   | texto  | Obligatorio. Uno de: `baja`, `media`, `alta`.  |
 | estado      | texto  | Uno de: `abierta`, `en_curso`, `cerrada`.      |
 |             |        | Al crearla siempre es `abierta`.               |
+| comentario  | texto  | Cómo se resolvió. `null` hasta que se indica.  |
 
 ## Operaciones
 | Operación                | Método y ruta                   |
@@ -34,6 +35,9 @@ proyector, red...) hasta que se resuelven.
   - `abierta` → `cerrada`
   - `en_curso` → `cerrada`
 - Cualquier otra transición devuelve 409 y el estado no cambia.
+- Al cerrar se puede añadir un comentario: `{"estado": "cerrada", "comentario": "Cambiada la lámpara"}`.
+- Para cerrar una incidencia de prioridad `alta`, el comentario es obligatorio: no
+  vacío ni solo espacios. Si falta, devuelve 422 y el estado no cambia.
 
 ### Incidencia no encontrada
 Si la incidencia no existe, tanto al consultarla como al cambiar su estado, se
@@ -90,6 +94,21 @@ devuelve 404 con el mensaje `Incidencia no encontrada`.
 - **Dado** que no hay incidencias
 - **Cuando** cambio el estado de la incidencia 999 a `en_curso`
 - **Entonces** recibo 404 con el mensaje "Incidencia no encontrada"
+
+### Cerrar una incidencia de prioridad alta sin comentario
+- **Dado** una incidencia `abierta` con prioridad `alta`
+- **Cuando** cambio su estado a `cerrada` sin comentario
+- **Entonces** recibo 422 y la incidencia sigue `abierta`
+
+### Cerrar una incidencia de prioridad alta con comentario
+- **Dado** una incidencia `abierta` con prioridad `alta`
+- **Cuando** cambio su estado a `cerrada` con el comentario "Cambiada la lámpara"
+- **Entonces** recibo 200, el estado es `cerrada` y se guarda el comentario
+
+### Cerrar una incidencia de prioridad baja sin comentario
+- **Dado** una incidencia `abierta` con prioridad `baja`
+- **Cuando** cambio su estado a `cerrada` sin comentario
+- **Entonces** recibo 200 y el estado es `cerrada`
 
 ## Fuera de alcance
 - Filtros en el listado.
