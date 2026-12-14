@@ -14,10 +14,10 @@ def cambiar_estado(client, id_incidencia, estado):
 
 def crear_cerrada(client):
     """Deja creada una incidencia en estado cerrada y devuelve su id."""
-    alta = crear(client)
+    alta = crear(client, prioridad="baja")
     assert alta.status_code == 201
     id_incidencia = alta.json()["id"]
-    cierre = cambiar_estado(client, id_incidencia, "cerrada")
+    cierre =cambiar_estado(client, id_incidencia, "cerrada")
     assert cierre.status_code == 200
     return id_incidencia
 
@@ -90,6 +90,7 @@ def test_pasar_una_incidencia_de_abierta_a_en_curso(client):
         "descripcion": "El proyector no enciende",
         "prioridad": "alta",
         "estado": "en_curso",
+        "comentario": None,
     }
 
 
