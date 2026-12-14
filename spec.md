@@ -59,7 +59,7 @@ devuelve 404 con el mensaje `Incidencia no encontrada`.
 ### Consultar una incidencia que no existe
 - **Dado** que no hay incidencias
 - **Cuando** consulto la incidencia 999
-- **Entonces** recibo 404
+- **Entonces** recibo 404 con el mensaje "Incidencia no encontrada"
 
 ### Reabrir una incidencia cerrada
 - **Dado** una incidencia en estado `cerrada`
