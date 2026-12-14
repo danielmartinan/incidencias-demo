@@ -17,7 +17,7 @@ def crear_cerrada(client):
     alta = crear(client, prioridad="baja")
     assert alta.status_code == 201
     id_incidencia = alta.json()["id"]
-    cierre =cambiar_estado(client, id_incidencia, "cerrada")
+    cierre = cambiar_estado(client, id_incidencia, "cerrada")
     assert cierre.status_code == 200
     return id_incidencia
 
