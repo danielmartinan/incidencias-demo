@@ -31,10 +31,12 @@ class DatosIncidencia(BaseModel):
 class Incidencia(DatosIncidencia):
     id: int
     estado: Estado = "abierta"
+    comentario: str | None = None
 
 
 class CambioEstado(BaseModel):
     estado: Estado
+    comentario: str | None = None
 
 
 # Datos en memoria, en orden de creación
@@ -70,5 +72,10 @@ def cambiar_estado(id_incidencia: int, cambio: CambioEstado) -> Incidencia:
     incidencia = buscar(id_incidencia)
     if (incidencia.estado, cambio.estado) not in TRANSICIONES:
         raise HTTPException(status_code=409, detail="Cambio de estado no permitido")
+    if cambio.estado == "cerrada":
+        # Las de prioridad alta no se pueden cerrar sin explicar la solución
+        if incidencia.prioridad == "alta" and not (cambio.comentario or "").strip():
+            raise HTTPException(status_code=422, detail="El comentario es obligatorio")
+        incidencia.comentario = cambio.comentario
     incidencia.estado = cambio.estado
     return incidencia
