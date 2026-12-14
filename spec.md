@@ -8,9 +8,9 @@ proyector, red...) hasta que se resuelven.
 | Campo       | Tipo   | Reglas                                         |
 | :---------- | :----- | :--------------------------------------------- |
 | id          | entero | Lo asigna el sistema. Único.                   |
-| aula        | texto  | Obligatorio. No vacío.                         |
-| descripcion | texto  | Obligatorio. No vacío.                         |
-| prioridad   | texto  | Uno de: `baja`, `media`, `alta`.               |
+| aula        | texto  | Obligatorio. No vacío ni solo espacios.        |
+| descripcion | texto  | Obligatorio. No vacío ni solo espacios.        |
+| prioridad   | texto  | Obligatorio. Uno de: `baja`, `media`, `alta`.  |
 | estado      | texto  | Uno de: `abierta`, `en_curso`, `cerrada`.      |
 |             |        | Al crearla siempre es `abierta`.               |
 
@@ -21,6 +21,23 @@ proyector, red...) hasta que se resuelven.
 | Listar incidencias       | `GET /incidencias`              |
 | Consultar una incidencia | `GET /incidencias/{id}`         |
 | Cambiar el estado        | `PATCH /incidencias/{id}/estado`|
+
+### Listado
+- Devuelve las incidencias en orden de creación.
+- Si no hay incidencias, devuelve `[]`.
+
+### Cambio de estado
+- El `PATCH` recibe `{"estado": "en_curso"}` y devuelve 200 con la incidencia completa.
+- Un estado que no existe devuelve 422.
+- Solo se permiten estas transiciones:
+  - `abierta` → `en_curso`
+  - `abierta` → `cerrada`
+  - `en_curso` → `cerrada`
+- Cualquier otra transición devuelve 409 y el estado no cambia.
+
+### Incidencia no encontrada
+Si la incidencia no existe, tanto al consultarla como al cambiar su estado, se
+devuelve 404 con el mensaje `Incidencia no encontrada`.
 
 ## Escenarios
 
@@ -53,3 +70,41 @@ proyector, red...) hasta que se resuelven.
 - **Dado** una incidencia en estado `cerrada`
 - **Cuando** cambio su estado a `cerrada`
 - **Entonces** recibo 409
+
+### Crear una incidencia con un aula que solo tiene espacios
+- **Dado** que no hay incidencias
+- **Cuando** creo una con aula "   ", descripción "No hay red" y prioridad `alta`
+- **Entonces** recibo 422 y no se crea ninguna incidencia
+
+### Pasar una incidencia de abierta a en_curso
+- **Dado** una incidencia en estado `abierta`
+- **Cuando** cambio su estado a `en_curso`
+- **Entonces** recibo 200 con la incidencia completa y su estado es `en_curso`
+
+### Listar las incidencias en orden de creación
+- **Dado** que he creado una incidencia en el aula "12" y después otra en el aula "14"
+- **Cuando** listo las incidencias
+- **Entonces** recibo primero la del aula "12" y después la del aula "14"
+
+### Cambiar el estado de una incidencia que no existe
+- **Dado** que no hay incidencias
+- **Cuando** cambio el estado de la incidencia 999 a `en_curso`
+- **Entonces** recibo 404 con el mensaje "Incidencia no encontrada"
+
+## Fuera de alcance
+- Filtros en el listado.
+- Paginación.
+- Usuarios.
+- Editar incidencias.
+- Borrar incidencias.
+
+## Preguntas abiertas
+- ¿Hay que recortar los espacios sobrantes (guardar `" 12 "` como `"12"`)?
+- ¿Hay una longitud máxima para `aula` y `descripcion`?
+- Si llega un tipo incorrecto (`"aula": 12`), ¿se rechaza con 422 o se convierte a texto?
+- ¿Se aceptan mayúsculas en la prioridad (`Alta`, `ALTA`) o dan 422?
+- Si al crear se envían `id`, `estado` u otros campos de más, ¿se ignoran o dan 422?
+- Si la incidencia no existe y además el estado es inválido, ¿se devuelve 404 o 422?
+- ¿Los `id` son consecutivos empezando en 1?
+- ¿`GET /incidencias/abc` da 422 o 404? ¿Y un `id` 0 o negativo da 404?
+- ¿Se pueden crear dos incidencias abiertas con la misma aula y descripción?
