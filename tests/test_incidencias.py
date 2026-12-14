@@ -108,3 +108,36 @@ def test_cambiar_el_estado_de_una_incidencia_que_no_existe(client):
 
     assert respuesta.status_code == 404
     assert respuesta.json()["detail"] == "Incidencia no encontrada"
+
+
+def test_cerrar_una_incidencia_de_prioridad_alta_sin_comentario(client):
+    id_incidencia = crear(client, prioridad="alta").json()["id"]
+
+    respuesta = cambiar_estado(client, id_incidencia, "cerrada")
+
+    assert respuesta.status_code == 422
+    assert client.get(f"/incidencias/{id_incidencia}").json()["estado"] == "abierta"
+
+
+def test_cerrar_una_incidencia_de_prioridad_alta_con_comentario(client):
+    id_incidencia = crear(client, prioridad="alta").json()["id"]
+
+    respuesta = client.patch(
+        f"/incidencias/{id_incidencia}/estado",
+        json={"estado": "cerrada", "comentario": "Cambiada la lámpara"},
+    )
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["estado"] == "cerrada"
+    assert respuesta.json().get("comentario") == "Cambiada la lámpara"
+    guardada = client.get(f"/incidencias/{id_incidencia}").json()
+    assert guardada.get("comentario") == "Cambiada la lámpara"
+
+
+def test_cerrar_una_incidencia_de_prioridad_baja_sin_comentario(client):
+    id_incidencia = crear(client, prioridad="baja").json()["id"]
+
+    respuesta = cambiar_estado(client, id_incidencia, "cerrada")
+
+    assert respuesta.status_code == 200
+    assert respuesta.json()["estado"] == "cerrada"
